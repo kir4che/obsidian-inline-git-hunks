@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs and local environment files
+*.log
+.env
+.env.*
+!.env.example
+
+# Temporary test/build output
+coverage/
+dist/
+tmp/

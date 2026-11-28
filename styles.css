@@ -1,0 +1,172 @@
+.git-hunk-gutter {
+	min-width: 38px;
+	color: var(--text-faint);
+}
+
+.git-hunk-marker {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	align-items: center;
+	align-self: flex-start;
+	vertical-align: top;
+	box-sizing: border-box;
+	width: 26px;
+	height: 46px;
+	margin: 1px 2px 0;
+	padding: 2px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--background-primary) 88%, var(--background-modifier-border));
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+	opacity: 0.62;
+	transition: opacity 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.git-hunk-marker:hover,
+.git-hunk-marker:focus-within {
+	opacity: 1;
+	background: var(--background-primary);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.git-hunk-marker.git-hunk-replacement {
+	transform: translateY(-23px);
+}
+
+.git-hunk-marker button {
+	display: grid;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	color: var(--text-muted);
+	background: transparent;
+	cursor: pointer;
+}
+
+.git-hunk-marker button svg {
+	width: 14px;
+	height: 14px;
+	margin: auto;
+	stroke-width: 1.8;
+}
+
+.git-hunk-marker button:hover,
+.git-hunk-marker button:focus-visible {
+	outline: none;
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.git-hunk-marker .git-hunk-stage:hover {
+  color: var(--color-green);
+}
+
+.git-hunk-marker .git-hunk-discard:hover {
+  color: var(--color-red);
+}
+
+.inline-git-hunks-settings > h2 {
+	margin: 0 0 28px;
+	padding-left: 0;
+}
+
+.inline-git-hunks-settings > h3 {
+	margin: 32px 0 12px;
+	padding-left: 0;
+}
+
+.inline-git-hunks-settings > .setting-item,
+.inline-git-hunks-settings .inline-git-hunks-list-setting {
+	box-sizing: border-box;
+	min-height: 56px !important;
+	padding: 10px 20px !important;
+	margin: 0;
+	align-items: center;
+}
+
+.inline-git-hunks-settings > .setting-item {
+	margin-bottom: 12px;
+}
+
+.inline-git-hunks-settings .inline-git-hunks-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.inline-git-hunks-settings .inline-git-hunks-list:empty {
+	display: none;
+	margin: 0;
+}
+
+.inline-git-hunks-settings .inline-git-hunks-list-setting {
+	margin: 0;
+	min-height: 44px !important;
+	padding-top: 6px !important;
+	padding-bottom: 6px !important;
+}
+
+.inline-git-hunks-settings .setting-item-info,
+.inline-git-hunks-settings .setting-item-control {
+	align-self: center;
+}
+
+.inline-git-hunks-settings .inline-git-hunks-add-button,
+.inline-git-hunks-settings .inline-git-hunks-remove-button {
+	box-sizing: border-box;
+	width: 32px !important;
+	height: 32px !important;
+	min-width: 32px !important;
+	min-height: 32px !important;
+	padding: 0;
+	background: transparent !important;
+	border: 0;
+	box-shadow: none;
+	border-radius: 8px;
+	font-size: 18px;
+	line-height: 1;
+}
+
+.inline-git-hunks-settings .inline-git-hunks-add-button:hover,
+.inline-git-hunks-settings .inline-git-hunks-add-button:focus-visible,
+.inline-git-hunks-settings .inline-git-hunks-remove-button:hover,
+.inline-git-hunks-settings .inline-git-hunks-remove-button:focus-visible {
+	background: var(--background-modifier-hover) !important;
+	border-radius: 50%;
+}
+
+.cm-line.git-diff-added-line,
+.git-diff-added-line {
+	background: rgba(70, 180, 95, 0.18) !important;
+	background: color-mix(in srgb, var(--color-green) 22%, transparent) !important;
+}
+
+.git-diff-deleted-block {
+	display: block;
+	clear: both;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	background: rgba(220, 65, 85, 0.18) !important;
+	background: color-mix(in srgb, var(--color-red) 22%, transparent) !important;
+	font-family: var(--font-text);
+}
+
+.git-diff-deleted-row {
+	display: flex;
+	box-sizing: border-box;
+	min-height: var(--line-height-normal);
+	line-height: var(--line-height-normal);
+}
+
+.git-diff-deleted-text {
+	padding-left: 0;
+	color: var(--text-normal);
+	white-space: pre-wrap;
+	word-break: break-word;
+}
