@@ -1,7 +1,7 @@
 {
   "id": "inline-git-hunks",
   "name": "Inline Git Hunks",
-  "version": "0.1.0",
+  "version": "0.1.0-beta",
   "minAppVersion": "1.8.0",
   "description": "Show Git changes in the Markdown editor and stage or discard individual hunks.",
   "author": "kir4che",

@@ -26,6 +26,16 @@ Open the plugin settings to choose the interface language, file extensions, fold
 
 This plugin is desktop-only because it uses the local Git command line. It modifies the repository index when staging a hunk and writes the current Markdown file when restoring a hunk.
 
+## Privacy and data handling
+
+- No account or paid service is required.
+- The plugin does not send notes, vault content, Git history, or settings to an external server.
+- The plugin does not include telemetry, advertising, or remote code loading.
+- Git commands run locally on your computer.
+- The plugin reads the active Markdown file and its Git diff, and may update the Git index when you stage a hunk.
+- Restoring a hunk writes the selected change back to the current Markdown file. Review your changes and keep normal backups before using restore actions.
+- The plugin does not access files outside the vault unless Git itself resolves paths from the repository.
+
 ## Installation
 
 ### Community beta testing
@@ -51,3 +61,9 @@ Before staging or restoring a hunk, the plugin verifies that the editor, disk fi
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Support
+
+If you enjoy this project, you can buy me a cup of milk tea ヾ(_´∀`_)ﾉ
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/kir4che)

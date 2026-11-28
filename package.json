@@ -1,6 +1,6 @@
 {
   "name": "obsidian-inline-git-hunks",
-  "version": "0.1.0",
+  "version": "0.1.0-beta",
   "private": true,
   "description": "Inline Git hunk actions for Obsidian Markdown editors",
   "scripts": {
