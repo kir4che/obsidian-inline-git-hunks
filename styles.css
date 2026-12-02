@@ -51,6 +51,7 @@
 	height: 14px;
 	margin: auto;
 	stroke-width: 1.8;
+	pointer-events: none;
 }
 
 .git-hunk-marker button:hover,

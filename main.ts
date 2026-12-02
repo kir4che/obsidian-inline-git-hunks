@@ -289,6 +289,7 @@ async function stageHunk(
     hunk.oldCount,
     hunk.oldText,
     hunk.newText,
+    hunk.newCount,
   );
   const newOffset = hunk.newCount === 0 ? hunk.newStart : hunk.newStart - 1;
   replaceExactLines(
@@ -297,6 +298,7 @@ async function stageHunk(
     hunk.newCount,
     hunk.newText,
     hunk.newText,
+    hunk.newCount,
   );
   const hash = (
     await runGitInput(
@@ -336,6 +338,7 @@ async function discardHunk(
     hunk.newCount,
     hunk.newText,
     hunk.oldText,
+    hunk.oldCount,
   );
   const scrollTop = view.scrollDOM.scrollTop;
   const scrollLeft = view.scrollDOM.scrollLeft;
@@ -361,7 +364,7 @@ async function discardHunk(
   } else {
     const position =
       hunk.newStart <= currentDoc.lines
-        ? currentDoc.line(hunk.newStart).from
+        ? currentDoc.line(Math.max(1, hunk.newStart)).from
         : currentDoc.length;
     const insert =
       position < currentDoc.length ? `${hunk.oldText}\n` : hunk.oldText;
@@ -683,7 +686,7 @@ class GitHunkEditorView {
 
   private onClick = (event: MouseEvent) => {
     const target =
-      event.target instanceof HTMLElement
+      event.target instanceof Element
         ? event.target.closest<HTMLElement>("[data-action]")
         : null;
     if (!target || !this.diff) return;

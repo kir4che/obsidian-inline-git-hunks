@@ -7,19 +7,23 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
+  if ((from && typeof from === "object") || typeof from === "function") {
     for (let key of __getOwnPropNames(from))
       if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+        __defProp(to, key, {
+          get: () => from[key],
+          enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable,
+        });
   }
   return to;
 };
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var __toCommonJS = (mod) =>
+  __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // main.ts
 var main_exports = {};
 __export(main_exports, {
-  default: () => InlineGitHunksPlugin
+  default: () => InlineGitHunksPlugin,
 });
 module.exports = __toCommonJS(main_exports);
 var import_obsidian = require("obsidian");
@@ -32,16 +36,40 @@ function splitText(text) {
   const body = trailingNewline ? text.slice(0, -1) : text;
   return { lines: body ? body.split("\n") : [], trailingNewline };
 }
-function replaceExactLines(text, start, count, expected, replacement) {
+function replaceExactLines(
+  text,
+  start,
+  count,
+  expected,
+  replacement,
+  replacementCount,
+) {
   const source = splitText(text);
-  const expectedLines = splitText(expected).lines;
-  const replacementLines = splitText(replacement).lines;
+  const expectedLines = count === 0 ? [] : expected.split("\n");
+  const replacementLines =
+    replacementCount !== void 0
+      ? replacementCount === 0
+        ? []
+        : replacement.split("\n")
+      : replacement === ""
+        ? []
+        : replacement.split("\n");
   const offset = Math.max(0, start - 1);
   const actual = source.lines.slice(offset, offset + count);
-  if (actual.length !== expectedLines.length || actual.some((line, index) => line !== expectedLines[index])) {
-    throw new Error(`hunk \u4F4D\u7F6E\u5DF2\u8B8A\u52D5\uFF08\u9810\u671F\u7B2C ${start} \u884C\u5167\u5BB9\u4E0D\u540C\uFF09\uFF0C\u8ACB\u91CD\u65B0\u6574\u7406 diff \u5F8C\u518D\u8A66`);
+  if (
+    actual.length !== expectedLines.length ||
+    actual.some((line, index) => line !== expectedLines[index])
+  ) {
+    throw new Error(
+      `hunk \u4F4D\u7F6E\u5DF2\u8B8A\u52D5\uFF08\u9810\u671F\u7B2C ${start} \u884C\u5167\u5BB9\u4E0D\u540C\uFF09\uFF0C\u8ACB\u91CD\u65B0\u6574\u7406 diff \u5F8C\u518D\u8A66`,
+    );
   }
-  const lines = [...source.lines.slice(0, offset), ...replacementLines, ...source.lines.slice(offset + count)];
+  const lines = [
+    ...source.lines.slice(0, offset),
+    ...replacementLines,
+    ...source.lines.slice(offset + count),
+  ];
+  if (lines.length === 0) return "";
   return lines.join("\n") + (source.trailingNewline ? "\n" : "");
 }
 
@@ -51,13 +79,14 @@ var DEFAULT_SETTINGS = {
   folderScope: "all",
   folders: "",
   excludedFiles: "",
-  extensions: ".md"
+  extensions: ".md",
 };
 var ENGLISH = {
   stage: "Stage this change",
   discard: "Restore this change",
   fileNotFound: "Could not find the active file",
-  externalChanged: "An external change was detected while you have unsaved edits. Sync is paused; resolve the current edit first.",
+  externalChanged:
+    "An external change was detected while you have unsaved edits. Sync is paused; resolve the current edit first.",
   diffChanged: "The content changed. Refresh the diff and try again.",
   stageSuccess: "Change staged",
   discardSuccess: "Change restored",
@@ -73,9 +102,11 @@ var ENGLISH = {
   foldersName: "Folders",
   foldersDescription: "Vault-relative paths, one per line. Example: novellist/",
   extensionsName: "File extensions",
-  extensionsDescription: "Extensions separated by commas or new lines. Example: .md",
+  extensionsDescription:
+    "Extensions separated by commas or new lines. Example: .md",
   filesName: "Excluded files",
-  filesDescription: "Vault-relative file paths that should never show Git changes.",
+  filesDescription:
+    "Vault-relative file paths that should never show Git changes.",
   addFolderTitle: "Add folder",
   addFileTitle: "Add excluded file",
   addExtensionTitle: "Add file extension",
@@ -88,14 +119,17 @@ var ENGLISH = {
   languageName: "Interface language",
   systemLanguage: "System",
   english: "English",
-  traditionalChinese: "Traditional Chinese"
+  traditionalChinese: "Traditional Chinese",
 };
 var TRADITIONAL_CHINESE = {
   stage: "\u66AB\u5B58\u6B64\u8B8A\u66F4",
   discard: "\u5FA9\u539F\u6B64\u8B8A\u66F4",
-  fileNotFound: "\u627E\u4E0D\u5230\u76EE\u524D\u7DE8\u8F2F\u4E2D\u7684\u6A94\u6848",
-  externalChanged: "\u5075\u6E2C\u5230\u5916\u90E8\u8B8A\u66F4\uFF0C\u4E14\u76EE\u524D\u6709\u672A\u5132\u5B58\u5167\u5BB9\uFF0C\u5DF2\u66AB\u505C\u540C\u6B65\uFF1B\u8ACB\u5148\u8655\u7406\u76EE\u524D\u7DE8\u8F2F\u5167\u5BB9",
-  diffChanged: "\u5167\u5BB9\u5DF2\u8B8A\u66F4\uFF0C\u8ACB\u5148\u91CD\u65B0\u6574\u7406 diff \u5F8C\u518D\u8A66",
+  fileNotFound:
+    "\u627E\u4E0D\u5230\u76EE\u524D\u7DE8\u8F2F\u4E2D\u7684\u6A94\u6848",
+  externalChanged:
+    "\u5075\u6E2C\u5230\u5916\u90E8\u8B8A\u66F4\uFF0C\u4E14\u76EE\u524D\u6709\u672A\u5132\u5B58\u5167\u5BB9\uFF0C\u5DF2\u66AB\u505C\u540C\u6B65\uFF1B\u8ACB\u5148\u8655\u7406\u76EE\u524D\u7DE8\u8F2F\u5167\u5BB9",
+  diffChanged:
+    "\u5167\u5BB9\u5DF2\u8B8A\u66F4\uFF0C\u8ACB\u5148\u91CD\u65B0\u6574\u7406 diff \u5F8C\u518D\u8A66",
   stageSuccess: "\u5DF2\u66AB\u5B58\u6B64\u8B8A\u66F4",
   discardSuccess: "\u5DF2\u5FA9\u539F\u6B64\u8B8A\u66F4",
   stageFailure: "Git \u8B8A\u66F4\u672A\u5957\u7528",
@@ -108,11 +142,14 @@ var TRADITIONAL_CHINESE = {
   includeFolders: "\u53EA\u986F\u793A\u6307\u5B9A\u8CC7\u6599\u593E",
   excludeFolders: "\u6392\u9664\u6307\u5B9A\u8CC7\u6599\u593E",
   foldersName: "\u8CC7\u6599\u593E",
-  foldersDescription: "\u8F38\u5165 vault \u76F8\u5C0D\u8DEF\u5F91\uFF0C\u6BCF\u884C\u4E00\u500B\u3002\u4F8B\u5982\uFF1Anovellist/\u3002",
+  foldersDescription:
+    "\u8F38\u5165 vault \u76F8\u5C0D\u8DEF\u5F91\uFF0C\u6BCF\u884C\u4E00\u500B\u3002\u4F8B\u5982\uFF1Anovellist/\u3002",
   extensionsName: "\u526F\u6A94\u540D",
-  extensionsDescription: "\u7528\u9017\u865F\u6216\u63DB\u884C\u5206\u9694\u3002\u4F8B\u5982\uFF1A.md",
+  extensionsDescription:
+    "\u7528\u9017\u865F\u6216\u63DB\u884C\u5206\u9694\u3002\u4F8B\u5982\uFF1A.md",
   filesName: "\u8981\u6392\u9664\u7684\u6A94\u6848",
-  filesDescription: "\u8F38\u5165\u4E0D\u5E0C\u671B\u986F\u793A Git \u8B8A\u66F4\u7684 vault \u76F8\u5C0D\u6A94\u6848\u8DEF\u5F91",
+  filesDescription:
+    "\u8F38\u5165\u4E0D\u5E0C\u671B\u986F\u793A Git \u8B8A\u66F4\u7684 vault \u76F8\u5C0D\u6A94\u6848\u8DEF\u5F91",
   addFolderTitle: "\u65B0\u589E\u8CC7\u6599\u593E",
   addFileTitle: "\u65B0\u589E\u8981\u6392\u9664\u7684\u6A94\u6848",
   addExtensionTitle: "\u65B0\u589E\u6A94\u6848\u526F\u6A94\u540D",
@@ -125,12 +162,14 @@ var TRADITIONAL_CHINESE = {
   languageName: "\u4ECB\u9762\u8A9E\u8A00",
   systemLanguage: "\u6839\u64DA\u7CFB\u7D71",
   english: "\u82F1\u6587",
-  traditionalChinese: "\u7E41\u9AD4\u4E2D\u6587"
+  traditionalChinese: "\u7E41\u9AD4\u4E2D\u6587",
 };
 function resolveLanguage(setting) {
   if (setting === "en") return "en";
   if (setting === "zh-TW") return "zh-TW";
-  return /^(zh|中文)/i.test((0, import_obsidian.getLanguage)()) ? "zh-TW" : "en";
+  return /^(zh|中文)/i.test((0, import_obsidian.getLanguage)())
+    ? "zh-TW"
+    : "en";
 }
 var EXTERNAL_SYNC_DELAY_MS = 350;
 var { spawn, execFile } = require("child_process");
@@ -144,7 +183,7 @@ var diffDecorationField = import_state.StateField.define({
     }
     return next;
   },
-  provide: (field) => import_view.EditorView.decorations.from(field)
+  provide: (field) => import_view.EditorView.decorations.from(field),
 });
 function runGit(repoRoot, args) {
   return new Promise((resolve, reject) => {
@@ -155,7 +194,7 @@ function runGit(repoRoot, args) {
       (error, stdout) => {
         if (error) reject(error);
         else resolve(stdout);
-      }
+      },
     );
   });
 }
@@ -163,7 +202,7 @@ function runGitInput(repoRoot, args, input) {
   return new Promise((resolve, reject) => {
     const child = spawn("git", args, {
       cwd: repoRoot,
-      stdio: ["pipe", "pipe", "pipe"]
+      stdio: ["pipe", "pipe", "pipe"],
     });
     let stdout = "";
     let stderr = "";
@@ -189,7 +228,7 @@ async function stageHunk(plugin, view, file, diff, hunk) {
   }
   const indexText = await runGit(diff.repoRoot, [
     "show",
-    `:${diff.relativePath}`
+    `:${diff.relativePath}`,
   ]);
   const oldOffset = hunk.oldCount === 0 ? hunk.oldStart : hunk.oldStart - 1;
   const nextIndexText = replaceExactLines(
@@ -197,7 +236,8 @@ async function stageHunk(plugin, view, file, diff, hunk) {
     oldOffset + 1,
     hunk.oldCount,
     hunk.oldText,
-    hunk.newText
+    hunk.newText,
+    hunk.newCount,
   );
   const newOffset = hunk.newCount === 0 ? hunk.newStart : hunk.newStart - 1;
   replaceExactLines(
@@ -205,19 +245,25 @@ async function stageHunk(plugin, view, file, diff, hunk) {
     newOffset + 1,
     hunk.newCount,
     hunk.newText,
-    hunk.newText
+    hunk.newText,
+    hunk.newCount,
   );
-  const hash = (await runGitInput(
-    diff.repoRoot,
-    ["hash-object", "-w", "--stdin"],
-    nextIndexText
-  )).trim();
-  const mode = (await runGit(diff.repoRoot, ["ls-files", "-s", "--", diff.relativePath])).trim().split(/\s+/)[0] || "100644";
+  const hash = (
+    await runGitInput(
+      diff.repoRoot,
+      ["hash-object", "-w", "--stdin"],
+      nextIndexText,
+    )
+  ).trim();
+  const mode =
+    (await runGit(diff.repoRoot, ["ls-files", "-s", "--", diff.relativePath]))
+      .trim()
+      .split(/\s+/)[0] || "100644";
   await runGit(diff.repoRoot, [
     "update-index",
     "--add",
     "--cacheinfo",
-    `${mode},${hash},${diff.relativePath}`
+    `${mode},${hash},${diff.relativePath}`,
   ]);
 }
 async function discardHunk(plugin, view, file, diff, hunk) {
@@ -232,7 +278,8 @@ async function discardHunk(plugin, view, file, diff, hunk) {
     newOffset + 1,
     hunk.newCount,
     hunk.newText,
-    hunk.oldText
+    hunk.oldText,
+    hunk.oldCount,
   );
   const scrollTop = view.scrollDOM.scrollTop;
   const scrollLeft = view.scrollDOM.scrollLeft;
@@ -243,19 +290,28 @@ async function discardHunk(plugin, view, file, diff, hunk) {
   const currentDoc = view.state.doc;
   if (hunk.newCount > 0) {
     const firstLine = currentDoc.line(
-      Math.min(hunk.newStart, currentDoc.lines)
+      Math.min(hunk.newStart, currentDoc.lines),
     );
     const lastLine = currentDoc.line(
-      Math.min(hunk.newStart + hunk.newCount - 1, currentDoc.lines)
+      Math.min(hunk.newStart + hunk.newCount - 1, currentDoc.lines),
     );
-    const to = lastLine.number === currentDoc.lines && !editorText.endsWith("\n") ? currentDoc.length : lastLine.to;
+    const to =
+      lastLine.number === currentDoc.lines && !editorText.endsWith("\n")
+        ? currentDoc.length
+        : lastLine.to;
     view.dispatch({
-      changes: { from: firstLine.from, to, insert: hunk.oldText }
+      changes: { from: firstLine.from, to, insert: hunk.oldText },
     });
   } else {
-    const position = hunk.newStart <= currentDoc.lines ? currentDoc.line(hunk.newStart).from : currentDoc.length;
-    const insert = position < currentDoc.length ? `${hunk.oldText}
-` : hunk.oldText;
+    const position =
+      hunk.newStart <= currentDoc.lines
+        ? currentDoc.line(Math.max(1, hunk.newStart)).from
+        : currentDoc.length;
+    const insert =
+      position < currentDoc.length
+        ? `${hunk.oldText}
+`
+        : hunk.oldText;
     view.dispatch({ changes: { from: position, to: position, insert } });
   }
   await plugin.writeFile(file, nextWorktreeText);
@@ -279,21 +335,30 @@ function parseDiff(output) {
   return hunks;
   function addHunk(hunkLines) {
     const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(
-      hunkLines[0]
+      hunkLines[0],
     );
     if (!match) return;
     const oldStart = Number(match[1]);
     const oldCount = Number(match[2] ?? 1);
     const newStart = Number(match[3]);
     const newCount = Number(match[4] ?? 1);
-    const kind = oldCount === 0 ? "added" : newCount === 0 ? "deleted" : "modified";
+    const kind =
+      oldCount === 0 ? "added" : newCount === 0 ? "deleted" : "modified";
     const line = Math.max(1, newCount === 0 ? newStart : newStart);
-    const oldText = hunkLines.slice(1).filter(
-      (lineText) => lineText.startsWith(" ") || lineText.startsWith("-")
-    ).map((lineText) => lineText.slice(1)).join("\n");
-    const newText = hunkLines.slice(1).filter(
-      (lineText) => lineText.startsWith(" ") || lineText.startsWith("+")
-    ).map((lineText) => lineText.slice(1)).join("\n");
+    const oldText = hunkLines
+      .slice(1)
+      .filter(
+        (lineText) => lineText.startsWith(" ") || lineText.startsWith("-"),
+      )
+      .map((lineText) => lineText.slice(1))
+      .join("\n");
+    const newText = hunkLines
+      .slice(1)
+      .filter(
+        (lineText) => lineText.startsWith(" ") || lineText.startsWith("+"),
+      )
+      .map((lineText) => lineText.slice(1))
+      .join("\n");
     const deletedRows = [];
     const addedNewLines = [];
     let oldLine = oldStart;
@@ -321,7 +386,7 @@ function parseDiff(output) {
       newText,
       deletedRows,
       addedNewLines,
-      patch: prefix + hunkLines.join("\n") + "\n"
+      patch: prefix + hunkLines.join("\n") + "\n",
     });
   }
 }
@@ -329,11 +394,15 @@ async function getGitDiff(vaultRoot, file) {
   const absolutePath = `${vaultRoot}/${file.path}`;
   let repoRoot;
   try {
-    repoRoot = (await runGit(vaultRoot, ["rev-parse", "--show-toplevel"])).trim();
+    repoRoot = (
+      await runGit(vaultRoot, ["rev-parse", "--show-toplevel"])
+    ).trim();
   } catch {
     return null;
   }
-  const relativePath = absolutePath.startsWith(`${repoRoot}/`) ? absolutePath.slice(repoRoot.length + 1) : file.path;
+  const relativePath = absolutePath.startsWith(`${repoRoot}/`)
+    ? absolutePath.slice(repoRoot.length + 1)
+    : file.path;
   try {
     const output = await runGit(repoRoot, [
       "diff",
@@ -341,7 +410,7 @@ async function getGitDiff(vaultRoot, file) {
       "--no-color",
       "--unified=0",
       "--",
-      relativePath
+      relativePath,
     ]);
     return { repoRoot, relativePath, hunks: parseDiff(output) };
   } catch {
@@ -356,7 +425,10 @@ var HunkMarker = class extends import_view.GutterMarker {
   }
   toDOM() {
     const wrapper = document.createElement("span");
-    const replacementClass = this.hunk.deletedRows.length > 0 && this.hunk.addedNewLines.length > 0 ? " git-hunk-replacement" : "";
+    const replacementClass =
+      this.hunk.deletedRows.length > 0 && this.hunk.addedNewLines.length > 0
+        ? " git-hunk-replacement"
+        : "";
     wrapper.className = `git-hunk-marker git-hunk-${this.hunk.kind}${replacementClass}`;
     wrapper.dataset.hunkId = this.hunk.id;
     const stage = document.createElement("button");
@@ -414,11 +486,14 @@ var GitHunkEditorView = class {
       this.refreshTimer = setTimeout(() => void this.refresh(version), 280);
     };
     this.onClick = (event) => {
-      const target = event.target instanceof HTMLElement ? event.target.closest("[data-action]") : null;
+      const target =
+        event.target instanceof Element
+          ? event.target.closest("[data-action]")
+          : null;
       if (!target || !this.diff) return;
       const marker = target.closest("[data-hunk-id]");
       const hunk = this.diff.hunks.find(
-        (item) => item.id === marker?.dataset.hunkId
+        (item) => item.id === marker?.dataset.hunkId,
       );
       if (!hunk) return;
       if (this.actionInFlight) return;
@@ -439,9 +514,12 @@ var GitHunkEditorView = class {
     if (update.docChanged) {
       this.refreshVersion++;
     }
-    if (!update.docChanged && update.transactions.some(
-      (transaction) => transaction.effects.length === 0
-    ))
+    if (
+      !update.docChanged &&
+      update.transactions.some(
+        (transaction) => transaction.effects.length === 0,
+      )
+    )
       this.scheduleRefresh();
   }
   refreshAfterSave() {
@@ -452,7 +530,7 @@ var GitHunkEditorView = class {
     if (this.externalSyncTimer) clearTimeout(this.externalSyncTimer);
     this.externalSyncTimer = setTimeout(
       () => void this.syncExternalFile(file),
-      EXTERNAL_SYNC_DELAY_MS
+      EXTERNAL_SYNC_DELAY_MS,
     );
   }
   async syncExternalFile(file) {
@@ -469,7 +547,7 @@ var GitHunkEditorView = class {
       if (now - this.lastExternalNotice > 3e3) {
         this.lastExternalNotice = now;
         new import_obsidian.Notice(
-          "\u5075\u6E2C\u5230\u5916\u90E8\u8B8A\u66F4\uFF0C\u4E14\u76EE\u524D\u6709\u672A\u5132\u5B58\u5167\u5BB9\uFF0C\u5DF2\u66AB\u505C\u540C\u6B65\uFF1B\u8ACB\u5148\u8655\u7406\u76EE\u524D\u7DE8\u8F2F\u5167\u5BB9"
+          "\u5075\u6E2C\u5230\u5916\u90E8\u8B8A\u66F4\uFF0C\u4E14\u76EE\u524D\u6709\u672A\u5132\u5B58\u5167\u5BB9\uFF0C\u5DF2\u66AB\u505C\u540C\u6B65\uFF1B\u8ACB\u5148\u8655\u7406\u76EE\u524D\u7DE8\u8F2F\u5167\u5BB9",
         );
       }
       return;
@@ -478,7 +556,7 @@ var GitHunkEditorView = class {
     const scrollLeft = this.view.scrollDOM.scrollLeft;
     this.lastKnownText = normalizedDisk;
     this.view.dispatch({
-      changes: { from: 0, to: this.view.state.doc.length, insert: diskText }
+      changes: { from: 0, to: this.view.state.doc.length, insert: diskText },
     });
     const restoreScroll = () => {
       this.view.scrollDOM.scrollTop = scrollTop;
@@ -493,7 +571,9 @@ var GitHunkEditorView = class {
     if (!file || !this.plugin.isFileEnabled(file)) {
       this.diff = null;
       this.markers = [];
-      this.view.dispatch({ effects: [setDiffDecorations.of(import_view.Decoration.none)] });
+      this.view.dispatch({
+        effects: [setDiffDecorations.of(import_view.Decoration.none)],
+      });
       return;
     }
     const filePath = file.path;
@@ -508,21 +588,24 @@ var GitHunkEditorView = class {
       return {
         from: this.view.state.doc.line(line).from,
         to: this.view.state.doc.line(line).from,
-        value: new HunkMarker(hunk, this.plugin.languageStrings())
+        value: new HunkMarker(hunk, this.plugin.languageStrings()),
       };
     });
     const builder = new import_state.RangeSetBuilder();
     for (const hunk of hunks) {
       if (hunk.deletedRows.length > 0) {
-        const position = hunk.newStart <= this.view.state.doc.lines ? this.view.state.doc.line(Math.max(1, hunk.newStart)).from : this.view.state.doc.length;
+        const position =
+          hunk.newStart <= this.view.state.doc.lines
+            ? this.view.state.doc.line(Math.max(1, hunk.newStart)).from
+            : this.view.state.doc.length;
         builder.add(
           position,
           position,
           import_view.Decoration.widget({
             widget: new DeletedLinesWidget(hunk.deletedRows),
             block: true,
-            side: -1
-          })
+            side: -1,
+          }),
         );
       }
       for (const lineNumber of hunk.addedNewLines) {
@@ -531,7 +614,7 @@ var GitHunkEditorView = class {
         builder.add(
           line.from,
           line.from,
-          import_view.Decoration.line({ class: "git-diff-added-line" })
+          import_view.Decoration.line({ class: "git-diff-added-line" }),
         );
       }
     }
@@ -546,7 +629,7 @@ var GitHunkEditorView = class {
       if (!file) throw new Error(this.plugin.languageStrings().fileNotFound);
       const latestDiff = await getGitDiff(this.plugin.vaultRoot, file);
       const latestHunk = latestDiff?.hunks.find(
-        (item) => item.id === hunk.id && item.patch === hunk.patch
+        (item) => item.id === hunk.id && item.patch === hunk.patch,
       );
       if (!latestDiff || !latestHunk)
         throw new Error(this.plugin.languageStrings().diffChanged);
@@ -556,12 +639,14 @@ var GitHunkEditorView = class {
       else
         await discardHunk(this.plugin, this.view, file, latestDiff, latestHunk);
       new import_obsidian.Notice(
-        stage ? this.plugin.languageStrings().stageSuccess : this.plugin.languageStrings().discardSuccess
+        stage
+          ? this.plugin.languageStrings().stageSuccess
+          : this.plugin.languageStrings().discardSuccess,
       );
       this.scheduleRefresh();
     } catch (error) {
       new import_obsidian.Notice(
-        `${this.plugin.languageStrings().stageFailure}: ${error.message}`
+        `${this.plugin.languageStrings().stageFailure}: ${error.message}`,
       );
       this.scheduleRefresh();
     } finally {
@@ -583,7 +668,7 @@ var InlineGitHunksPlugin = class extends import_obsidian.Plugin {
       return;
     }
     const extension = import_view.ViewPlugin.define(
-      (view) => new GitHunkEditorView(view, this)
+      (view) => new GitHunkEditorView(view, this),
     );
     this.vaultRoot = adapter.getBasePath();
     this.addSettingTab(new InlineGitHunksSettingTab(this.app, this));
@@ -594,37 +679,37 @@ var InlineGitHunksPlugin = class extends import_obsidian.Plugin {
           const view = leaf.view;
           if (view.file?.path !== file.path || !view.editor?.cm) continue;
           const editorView = view.editor.cm;
-          const editorPlugin = editorView.plugin(
-            extension
-          );
+          const editorPlugin = editorView.plugin(extension);
           if (editorPlugin) void editorPlugin.handleFileModified(file);
         }
-      })
+      }),
     );
     this.registerEditorExtension([
       diffDecorationField,
       extension,
       (0, import_view.gutter)({
         class: "git-hunk-gutter",
-        markers: (view) => import_state.RangeSet.of(view.plugin(extension)?.markers ?? []),
-        initialSpacer: () => new HunkMarker(
-          {
-            id: "spacer",
-            kind: "modified",
-            line: 1,
-            oldStart: 1,
-            oldCount: 1,
-            newStart: 1,
-            newCount: 1,
-            oldText: "",
-            newText: "",
-            deletedRows: [],
-            addedNewLines: [],
-            patch: ""
-          },
-          this.languageStrings()
-        )
-      })
+        markers: (view) =>
+          import_state.RangeSet.of(view.plugin(extension)?.markers ?? []),
+        initialSpacer: () =>
+          new HunkMarker(
+            {
+              id: "spacer",
+              kind: "modified",
+              line: 1,
+              oldStart: 1,
+              oldCount: 1,
+              newStart: 1,
+              newCount: 1,
+              oldText: "",
+              newText: "",
+              deletedRows: [],
+              addedNewLines: [],
+              patch: "",
+            },
+            this.languageStrings(),
+          ),
+      }),
     ]);
     this.addCommand({
       id: "refresh-current-hunks",
@@ -632,7 +717,7 @@ var InlineGitHunksPlugin = class extends import_obsidian.Plugin {
       editorCallback: (_editor, view) => {
         const cm = view.editor.cm;
         cm.dispatch({ effects: [] });
-      }
+      },
     });
   }
   async saveSettings() {
@@ -640,25 +725,30 @@ var InlineGitHunksPlugin = class extends import_obsidian.Plugin {
     this.refreshOpenEditors();
   }
   languageStrings() {
-    return resolveLanguage(this.settings.language) === "zh-TW" ? TRADITIONAL_CHINESE : ENGLISH;
+    return resolveLanguage(this.settings.language) === "zh-TW"
+      ? TRADITIONAL_CHINESE
+      : ENGLISH;
   }
   isFileEnabled(file) {
-    const extensions = parseList(this.settings.extensions).map(
-      (value) => value.toLowerCase().replace(/^\./, "")
+    const extensions = parseList(this.settings.extensions).map((value) =>
+      value.toLowerCase().replace(/^\./, ""),
     );
-    if (extensions.length > 0 && !extensions.includes(file.extension.toLowerCase()))
+    if (
+      extensions.length > 0 &&
+      !extensions.includes(file.extension.toLowerCase())
+    )
       return false;
-    const excludedFiles = parseList(this.settings.excludedFiles).map(
-      (value) => value.replace(/\\/g, "/").replace(/^\/+/, "")
+    const excludedFiles = parseList(this.settings.excludedFiles).map((value) =>
+      value.replace(/\\/g, "/").replace(/^\/+/, ""),
     );
     if (excludedFiles.includes(file.path)) return false;
-    const folders = parseList(this.settings.folders).map(
-      (value) => value.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")
+    const folders = parseList(this.settings.folders).map((value) =>
+      value.replace(/\\/g, "/").replace(/^\/+|\/+$/g, ""),
     );
     if (this.settings.folderScope === "all" || folders.length === 0)
       return this.settings.folderScope !== "include";
     const inFolder = folders.some(
-      (folder) => file.path === folder || file.path.startsWith(`${folder}/`)
+      (folder) => file.path === folder || file.path.startsWith(`${folder}/`),
     );
     return this.settings.folderScope === "include" ? inFolder : !inFolder;
   }
@@ -697,21 +787,35 @@ var InlineGitHunksSettingTab = class extends import_obsidian.PluginSettingTab {
     this.containerEl.empty();
     this.containerEl.addClass("inline-git-hunks-settings");
     this.containerEl.createEl("h2", { text: "Inline Git Hunks" });
-    new import_obsidian.Setting(this.containerEl).setName(labels.languageName).addDropdown(
-      (dropdown) => dropdown.addOption("system", labels.systemLanguage).addOption("en", labels.english).addOption("zh-TW", labels.traditionalChinese).setValue(this.plugin.settings.language).onChange(async (value) => {
-        this.plugin.settings.language = value;
-        await this.plugin.saveSettings();
-        this.display();
-      })
-    );
+    new import_obsidian.Setting(this.containerEl)
+      .setName(labels.languageName)
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("system", labels.systemLanguage)
+          .addOption("en", labels.english)
+          .addOption("zh-TW", labels.traditionalChinese)
+          .setValue(this.plugin.settings.language)
+          .onChange(async (value) => {
+            this.plugin.settings.language = value;
+            await this.plugin.saveSettings();
+            this.display();
+          }),
+      );
     this.containerEl.createEl("h3", { text: labels.filesFoldersHeading });
-    new import_obsidian.Setting(this.containerEl).setName(labels.folderScopeName).addDropdown(
-      (dropdown) => dropdown.addOption("all", labels.allFiles).addOption("include", labels.includeFolders).addOption("exclude", labels.excludeFolders).setValue(this.plugin.settings.folderScope).onChange(async (value) => {
-        this.plugin.settings.folderScope = value;
-        await this.plugin.saveSettings();
-        this.display();
-      })
-    );
+    new import_obsidian.Setting(this.containerEl)
+      .setName(labels.folderScopeName)
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption("all", labels.allFiles)
+          .addOption("include", labels.includeFolders)
+          .addOption("exclude", labels.excludeFolders)
+          .setValue(this.plugin.settings.folderScope)
+          .onChange(async (value) => {
+            this.plugin.settings.folderScope = value;
+            await this.plugin.saveSettings();
+            this.display();
+          }),
+      );
     this.renderListSection(
       labels.foldersName,
       labels.foldersDescription,
@@ -721,7 +825,7 @@ var InlineGitHunksSettingTab = class extends import_obsidian.PluginSettingTab {
       async (value) => {
         this.plugin.settings.folders = value;
         await this.plugin.saveSettings();
-      }
+      },
     );
     this.renderListSection(
       labels.filesName,
@@ -732,7 +836,7 @@ var InlineGitHunksSettingTab = class extends import_obsidian.PluginSettingTab {
       async (value) => {
         this.plugin.settings.excludedFiles = value;
         await this.plugin.saveSettings();
-      }
+      },
     );
     this.renderListSection(
       labels.extensionsName,
@@ -743,42 +847,55 @@ var InlineGitHunksSettingTab = class extends import_obsidian.PluginSettingTab {
       async (value) => {
         this.plugin.settings.extensions = value;
         await this.plugin.saveSettings();
-      }
+      },
     );
   }
-  renderListSection(name, description, rawValue, addTitle, placeholder, onChange) {
+  renderListSection(
+    name,
+    description,
+    rawValue,
+    addTitle,
+    placeholder,
+    onChange,
+  ) {
     const labels = this.plugin.languageStrings();
     const values = parseList(rawValue);
-    new import_obsidian.Setting(this.containerEl).setName(name).setDesc(description).addButton((button) => {
-      button.setButtonText("+");
-      button.buttonEl.addClass("inline-git-hunks-add-button");
-      button.setTooltip(labels.addLabel);
-      button.onClick(
-        () => new ListInputModal(
-          this.app,
-          addTitle,
-          placeholder,
-          labels.saveLabel,
-          labels.cancelLabel,
-          async (value) => {
-            if (!value.trim() || values.includes(value.trim())) return;
-            await onChange([...values, value.trim()].join("\n"));
-            this.display();
-          }
-        ).open()
-      );
-    });
+    new import_obsidian.Setting(this.containerEl)
+      .setName(name)
+      .setDesc(description)
+      .addButton((button) => {
+        button.setButtonText("+");
+        button.buttonEl.addClass("inline-git-hunks-add-button");
+        button.setTooltip(labels.addLabel);
+        button.onClick(() =>
+          new ListInputModal(
+            this.app,
+            addTitle,
+            placeholder,
+            labels.saveLabel,
+            labels.cancelLabel,
+            async (value) => {
+              if (!value.trim() || values.includes(value.trim())) return;
+              await onChange([...values, value.trim()].join("\n"));
+              this.display();
+            },
+          ).open(),
+        );
+      });
     const list = this.containerEl.createDiv({ cls: "inline-git-hunks-list" });
     for (const value of values) {
-      new import_obsidian.Setting(list).setClass("inline-git-hunks-list-setting").setName(value).addButton((button) => {
-        button.setButtonText("\u2212");
-        button.buttonEl.addClass("inline-git-hunks-remove-button");
-        button.setTooltip(labels.removeLabel);
-        button.onClick(async () => {
-          await onChange(values.filter((item) => item !== value).join("\n"));
-          this.display();
+      new import_obsidian.Setting(list)
+        .setClass("inline-git-hunks-list-setting")
+        .setName(value)
+        .addButton((button) => {
+          button.setButtonText("\u2212");
+          button.buttonEl.addClass("inline-git-hunks-remove-button");
+          button.setTooltip(labels.removeLabel);
+          button.onClick(async () => {
+            await onChange(values.filter((item) => item !== value).join("\n"));
+            this.display();
+          });
         });
-      });
     }
   }
 };
@@ -794,24 +911,34 @@ var ListInputModal = class extends import_obsidian.Modal {
   onOpen() {
     this.titleEl.setText(this.title);
     let value = "";
-    new import_obsidian.Setting(this.contentEl).setName(this.placeholder).addText(
-      (text) => text.setPlaceholder(this.placeholder).onChange((nextValue) => {
-        value = nextValue;
-      })
-    );
-    new import_obsidian.Setting(this.contentEl).addButton(
-      (button) => button.setButtonText(this.saveLabel).setCta().onClick(async () => {
-        await this.onSave(value);
-        this.close();
-      })
-    ).addButton(
-      (button) => button.setButtonText(this.cancelLabel).onClick(() => this.close())
-    );
+    new import_obsidian.Setting(this.contentEl)
+      .setName(this.placeholder)
+      .addText((text) =>
+        text.setPlaceholder(this.placeholder).onChange((nextValue) => {
+          value = nextValue;
+        }),
+      );
+    new import_obsidian.Setting(this.contentEl)
+      .addButton((button) =>
+        button
+          .setButtonText(this.saveLabel)
+          .setCta()
+          .onClick(async () => {
+            await this.onSave(value);
+            this.close();
+          }),
+      )
+      .addButton((button) =>
+        button.setButtonText(this.cancelLabel).onClick(() => this.close()),
+      );
   }
 };
 function normalizeText(text) {
   return text.replace(/\r\n/g, "\n");
 }
 function parseList(value) {
-  return value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean);
+  return value
+    .split(/[\n,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
