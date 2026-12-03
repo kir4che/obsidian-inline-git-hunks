@@ -36,6 +36,10 @@ function splitText(text) {
   const body = trailingNewline ? text.slice(0, -1) : text;
   return { lines: body ? body.split("\n") : [], trailingNewline };
 }
+function hunkReachesEndOfFile(newStart, newCount, lineCount) {
+  const offset = Math.max(0, newCount === 0 ? newStart : newStart - 1);
+  return offset + newCount >= lineCount;
+}
 function replaceExactLines(
   text,
   start,
@@ -43,6 +47,7 @@ function replaceExactLines(
   expected,
   replacement,
   replacementCount,
+  resultTrailingNewline,
 ) {
   const source = splitText(text);
   const expectedLines = count === 0 ? [] : expected.split("\n");
@@ -70,7 +75,8 @@ function replaceExactLines(
     ...source.lines.slice(offset + count),
   ];
   if (lines.length === 0) return "";
-  return lines.join("\n") + (source.trailingNewline ? "\n" : "");
+  const trailingNewline = resultTrailingNewline ?? source.trailingNewline;
+  return lines.join("\n") + (trailingNewline ? "\n" : "");
 }
 
 // main.ts
@@ -240,6 +246,13 @@ async function stageHunk(plugin, view, file, diff, hunk) {
     `:${diff.relativePath}`,
   ]);
   const oldOffset = hunk.oldCount === 0 ? hunk.oldStart : hunk.oldStart - 1;
+  const worktreeLines = splitText(worktreeText);
+  const newOffset = hunk.newCount === 0 ? hunk.newStart : hunk.newStart - 1;
+  const reachesEndOfFile = hunkReachesEndOfFile(
+    hunk.newStart,
+    hunk.newCount,
+    worktreeLines.lines.length,
+  );
   const nextIndexText = replaceExactLines(
     indexText,
     oldOffset + 1,
@@ -247,8 +260,8 @@ async function stageHunk(plugin, view, file, diff, hunk) {
     hunk.oldText,
     hunk.newText,
     hunk.newCount,
+    reachesEndOfFile ? worktreeLines.trailingNewline : void 0,
   );
-  const newOffset = hunk.newCount === 0 ? hunk.newStart : hunk.newStart - 1;
   replaceExactLines(
     worktreeText,
     newOffset + 1,

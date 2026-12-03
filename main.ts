@@ -27,7 +27,11 @@ import {
   WidgetType,
   gutter,
 } from "@codemirror/view";
-import { replaceExactLines } from "./hunk-ops";
+import {
+  hunkReachesEndOfFile,
+  replaceExactLines,
+  splitText,
+} from "./hunk-ops";
 
 declare const require: (moduleName: string) => any;
 
@@ -295,6 +299,13 @@ async function stageHunk(
     `:${diff.relativePath}`,
   ]);
   const oldOffset = hunk.oldCount === 0 ? hunk.oldStart : hunk.oldStart - 1;
+  const worktreeLines = splitText(worktreeText);
+  const newOffset = hunk.newCount === 0 ? hunk.newStart : hunk.newStart - 1;
+  const reachesEndOfFile = hunkReachesEndOfFile(
+    hunk.newStart,
+    hunk.newCount,
+    worktreeLines.lines.length,
+  );
   const nextIndexText = replaceExactLines(
     indexText,
     oldOffset + 1,
@@ -302,8 +313,8 @@ async function stageHunk(
     hunk.oldText,
     hunk.newText,
     hunk.newCount,
+    reachesEndOfFile ? worktreeLines.trailingNewline : undefined,
   );
-  const newOffset = hunk.newCount === 0 ? hunk.newStart : hunk.newStart - 1;
   replaceExactLines(
     worktreeText,
     newOffset + 1,

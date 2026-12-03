@@ -7,6 +7,15 @@ export function splitText(text: string): {
   return { lines: body ? body.split("\n") : [], trailingNewline };
 }
 
+export function hunkReachesEndOfFile(
+  newStart: number,
+  newCount: number,
+  lineCount: number,
+): boolean {
+  const offset = Math.max(0, newCount === 0 ? newStart : newStart - 1);
+  return offset + newCount >= lineCount;
+}
+
 export function replaceExactLines(
   text: string,
   start: number,
@@ -14,6 +23,7 @@ export function replaceExactLines(
   expected: string,
   replacement: string,
   replacementCount?: number,
+  resultTrailingNewline?: boolean,
 ): string {
   const source = splitText(text);
   const expectedLines = count === 0 ? [] : expected.split("\n");
@@ -41,5 +51,7 @@ export function replaceExactLines(
     ...source.lines.slice(offset + count),
   ];
   if (lines.length === 0) return "";
-  return lines.join("\n") + (source.trailingNewline ? "\n" : "");
+  const trailingNewline =
+    resultTrailingNewline ?? source.trailingNewline;
+  return lines.join("\n") + (trailingNewline ? "\n" : "");
 }
