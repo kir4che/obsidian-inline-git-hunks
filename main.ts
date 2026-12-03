@@ -37,6 +37,7 @@ type FolderScope = "all" | "include" | "exclude";
 
 interface InlineGitHunksSettings {
   language: LanguageSetting;
+  copyRemovedLines: boolean;
   folderScope: FolderScope;
   folders: string;
   excludedFiles: string;
@@ -79,10 +80,14 @@ interface LanguageStrings {
   systemLanguage: string;
   english: string;
   traditionalChinese: string;
+  copyRemovedLinesName: string;
+  copyRemovedLinesDescription: string;
+  copyRemovedLinesLabel: string;
 }
 
 const DEFAULT_SETTINGS: InlineGitHunksSettings = {
   language: "system",
+  copyRemovedLines: true,
   folderScope: "all",
   folders: "",
   excludedFiles: "",
@@ -128,6 +133,10 @@ const ENGLISH: LanguageStrings = {
   systemLanguage: "System",
   english: "English",
   traditionalChinese: "Traditional Chinese",
+  copyRemovedLinesName: "Copy button on removed lines",
+  copyRemovedLinesDescription:
+    "Show a button that copies the removed text in the diff block.",
+  copyRemovedLinesLabel: "Copy removed lines",
 };
 
 const TRADITIONAL_CHINESE: LanguageStrings = {
@@ -167,6 +176,9 @@ const TRADITIONAL_CHINESE: LanguageStrings = {
   systemLanguage: "根據系統",
   english: "英文",
   traditionalChinese: "繁體中文",
+  copyRemovedLinesName: "複製移除內容按鈕",
+  copyRemovedLinesDescription: "在移除區域右上角顯示複製按鈕。",
+  copyRemovedLinesLabel: "複製移除內容",
 };
 
 function resolveLanguage(setting: LanguageSetting): "en" | "zh-TW" {
@@ -514,13 +526,37 @@ class HunkMarker extends GutterMarker {
 }
 
 class DeletedLinesWidget extends WidgetType {
-  constructor(private readonly rows: Array<{ line: number; text: string }>) {
+  constructor(
+    private readonly rows: Array<{ line: number; text: string }>,
+    private readonly showCopy: boolean,
+    private readonly copyLabel: string,
+  ) {
     super();
   }
 
   toDOM(): HTMLElement {
     const block = document.createElement("div");
     block.className = "git-diff-deleted-block";
+    if (this.showCopy) {
+      const button = document.createElement("button");
+      button.className = "git-diff-copy-button";
+      button.title = this.copyLabel;
+      button.setAttribute("aria-label", this.copyLabel);
+      setIcon(button, "copy");
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const text = this.rows.map((row) => row.text).join("\n");
+        void navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            setIcon(button, "check");
+            setTimeout(() => setIcon(button, "copy"), 1200);
+          })
+          .catch(() => {});
+      });
+      block.append(button);
+    }
     for (const row of this.rows) {
       const line = document.createElement("div");
       line.className = "git-diff-deleted-row";
@@ -664,7 +700,11 @@ class GitHunkEditorView {
           position,
           position,
           Decoration.widget({
-            widget: new DeletedLinesWidget(hunk.deletedRows),
+            widget: new DeletedLinesWidget(
+              hunk.deletedRows,
+              this.plugin.settings.copyRemovedLines,
+              this.plugin.languageStrings().copyRemovedLinesLabel,
+            ),
             block: true,
             side: -1,
           }),
@@ -899,6 +939,17 @@ class InlineGitHunksSettingTab extends PluginSettingTab {
             this.plugin.settings.language = value as LanguageSetting;
             await this.plugin.saveSettings();
             this.display();
+          }),
+      );
+    new Setting(this.containerEl)
+      .setName(labels.copyRemovedLinesName)
+      .setDesc(labels.copyRemovedLinesDescription)
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.copyRemovedLines)
+          .onChange(async (value) => {
+            this.plugin.settings.copyRemovedLines = value;
+            await this.plugin.saveSettings();
           }),
       );
     this.containerEl.createEl("h3", { text: labels.filesFoldersHeading });

@@ -147,6 +147,7 @@
 }
 
 .git-diff-deleted-block {
+	position: relative;
 	display: block;
 	clear: both;
 	box-sizing: border-box;
@@ -170,4 +171,30 @@
 	color: var(--text-normal);
 	white-space: pre-wrap;
 	word-break: break-word;
+}
+
+.git-diff-copy-button {
+	position: absolute;
+	top: 2px;
+	right: 4px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: none;
+	background: transparent !important;
+	color: var(--text-muted);
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+.git-diff-copy-button:hover,
+.git-diff-copy-button:focus,
+.git-diff-copy-button:focus-visible,
+.git-diff-copy-button:active {
+	background: transparent !important;
+	opacity: 1;
+	color: var(--text-normal);
 }

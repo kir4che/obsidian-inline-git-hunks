@@ -76,6 +76,7 @@ function replaceExactLines(
 // main.ts
 var DEFAULT_SETTINGS = {
   language: "system",
+  copyRemovedLines: true,
   folderScope: "all",
   folders: "",
   excludedFiles: "",
@@ -120,6 +121,10 @@ var ENGLISH = {
   systemLanguage: "System",
   english: "English",
   traditionalChinese: "Traditional Chinese",
+  copyRemovedLinesName: "Copy button on removed lines",
+  copyRemovedLinesDescription:
+    "Show a button that copies the removed text in the diff block.",
+  copyRemovedLinesLabel: "Copy removed lines",
 };
 var TRADITIONAL_CHINESE = {
   stage: "\u66AB\u5B58\u6B64\u8B8A\u66F4",
@@ -163,6 +168,10 @@ var TRADITIONAL_CHINESE = {
   systemLanguage: "\u6839\u64DA\u7CFB\u7D71",
   english: "\u82F1\u6587",
   traditionalChinese: "\u7E41\u9AD4\u4E2D\u6587",
+  copyRemovedLinesName: "\u8907\u88FD\u79FB\u9664\u5167\u5BB9\u6309\u9215",
+  copyRemovedLinesDescription:
+    "\u5728\u79FB\u9664\u5340\u57DF\u53F3\u4E0A\u89D2\u986F\u793A\u8907\u88FD\u6309\u9215\u3002",
+  copyRemovedLinesLabel: "\u8907\u88FD\u79FB\u9664\u5167\u5BB9",
 };
 function resolveLanguage(setting) {
   if (setting === "en") return "en";
@@ -448,13 +457,38 @@ var HunkMarker = class extends import_view.GutterMarker {
   }
 };
 var DeletedLinesWidget = class extends import_view.WidgetType {
-  constructor(rows) {
+  constructor(rows, showCopy, copyLabel) {
     super();
     this.rows = rows;
+    this.showCopy = showCopy;
+    this.copyLabel = copyLabel;
   }
   toDOM() {
     const block = document.createElement("div");
     block.className = "git-diff-deleted-block";
+    if (this.showCopy) {
+      const button = document.createElement("button");
+      button.className = "git-diff-copy-button";
+      button.title = this.copyLabel;
+      button.setAttribute("aria-label", this.copyLabel);
+      (0, import_obsidian.setIcon)(button, "copy");
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const text = this.rows.map((row) => row.text).join("\n");
+        void navigator.clipboard
+          .writeText(text)
+          .then(() => {
+            (0, import_obsidian.setIcon)(button, "check");
+            setTimeout(
+              () => (0, import_obsidian.setIcon)(button, "copy"),
+              1200,
+            );
+          })
+          .catch(() => {});
+      });
+      block.append(button);
+    }
     for (const row of this.rows) {
       const line = document.createElement("div");
       line.className = "git-diff-deleted-row";
@@ -602,7 +636,11 @@ var GitHunkEditorView = class {
           position,
           position,
           import_view.Decoration.widget({
-            widget: new DeletedLinesWidget(hunk.deletedRows),
+            widget: new DeletedLinesWidget(
+              hunk.deletedRows,
+              this.plugin.settings.copyRemovedLines,
+              this.plugin.languageStrings().copyRemovedLinesLabel,
+            ),
             block: true,
             side: -1,
           }),
@@ -799,6 +837,17 @@ var InlineGitHunksSettingTab = class extends import_obsidian.PluginSettingTab {
             this.plugin.settings.language = value;
             await this.plugin.saveSettings();
             this.display();
+          }),
+      );
+    new import_obsidian.Setting(this.containerEl)
+      .setName(labels.copyRemovedLinesName)
+      .setDesc(labels.copyRemovedLinesDescription)
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.copyRemovedLines)
+          .onChange(async (value) => {
+            this.plugin.settings.copyRemovedLines = value;
+            await this.plugin.saveSettings();
           }),
       );
     this.containerEl.createEl("h3", { text: labels.filesFoldersHeading });
